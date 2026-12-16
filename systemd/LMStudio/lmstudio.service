@@ -3,23 +3,31 @@ Description=LM Studio Server
 After=network.target
 
 [Service]
-Type=simple
-WorkingDirectory=%h
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/taris
 
 # Environment variables
-EnvironmentFile=%h/.lms_model.env
-ExecStartPre=%h/.lmstudio/bin/lms daemon up
+EnvironmentFile=-/home/taris/.lms_model.env
 
-# Actually start the server
-ExecStart=/bin/bash -c "$HOME/.lmstudio/bin/lms server start && tail -f /dev/null && mkdir -p $HOME/.lmstudio/.internal/temp "
+# Prepare directories and start daemon
+ExecStartPre=/usr/bin/mkdir -p /home/taris/.lmstudio/.internal/temp
+ExecStartPre=/home/taris/.lmstudio/bin/lms daemon up
+
+# Start the API server
+ExecStart=/home/taris/.lmstudio/bin/lms server start
+
+# Optional: Uncomment if .lms_model.env defines LMS_MODEL (e.g., LMS_MODEL=qwen/qwen3-32b)
+ExecStartPost=/home/taris/.lmstudio/bin/lms load ${LMS_MODEL} -y
 
 # Stop procedures
-ExecStop=%h/.lmstudio/bin/lms server stop
-ExecStopPost=%h/.lmstudio/bin/lms daemon down
+ExecStop=/home/taris/.lmstudio/bin/lms server stop
+ExecStopPost=/home/taris/.lmstudio/bin/lms daemon down
 
-# Restart Conditions
+# Restart Conditions (only applies if startup fails)
 Restart=on-failure
 RestartSec=5
 
 [Install]
 WantedBy=default.target
+

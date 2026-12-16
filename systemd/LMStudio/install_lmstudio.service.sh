@@ -79,6 +79,7 @@ systemctl --user daemon-reload
 
 # 7. Enable the service to start at system boot
 echo "🔒 Enabling lmstudio.service to run at system boot..."
+$LMS_BIN daemon down
 systemctl --user enable lmstudio.service
 
 # 8. Ensure User Lingering is active for Headless setups
