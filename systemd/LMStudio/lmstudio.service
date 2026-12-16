@@ -11,7 +11,7 @@ EnvironmentFile=%h/.lms_model.env
 ExecStartPre=%h/.lmstudio/bin/lms daemon up
 
 # Actually start the server
-ExecStart=/bin/bash -c "$HOME/.lmstudio/bin/lms server start && tail -f /dev/null"
+ExecStart=/bin/bash -c "$HOME/.lmstudio/bin/lms server start && tail -f /dev/null && mkdir -p $HOME/.lmstudio/.internal/temp "
 
 # Stop procedures
 ExecStop=%h/.lmstudio/bin/lms server stop
