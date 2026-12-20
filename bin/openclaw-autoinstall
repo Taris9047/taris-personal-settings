@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Auto-install openclaw CLI into whichever nvm Node version lacks it.
+PKG="openclaw"   # derived from disk truth at build time (Sun Dec 20 08:29:36 AM EST 2026)
+
+log(){ printf '[%s] %s\n' "$(date +%FT%T)" "$*"; }
+command -v node >/dev/null 2>&1 || exit 0    # no Node yet -> nothing to do.
+command -v npm  >/dev/null 2>&1 || exit 0    # nvm not loaded in this shell? skip quietly (cheap).
+
+# Resolve this Node version's global node_modules dir; fall back to the nvm path if npm is unavailable.
+GV="$(npm root -g 2>/dev/null || true)"
+[ -d "$GV" ] || GV="$HOME/.nvm/versions/node/v$(node --version | sed 's/^v//')/lib/node_modules"
+if [ ! -d "${GV}/${PKG}" ]; then
+  log "package missing for Node $(node --version) (${GV}) — installing latest..."
+  if npm install -g "openclaw@latest"; then
+    command -v "$PKG" >/dev/null 2>&1 && \
+      log "OK: $(command -v openclaw) ready on Node $(node --version)." || {
+        log "WARN: installed but CLI not yet visible — open a new shell or run hash -r."
+      }
+    hash -r 2>/dev/null || true               # refresh command cache after install.
+  else
+    log "ERROR: npm i -g openclaw@latest failed (network/registry?). Retry later manually if needed."
+  fi
+fi   # present -> silent no-op (~1ms) when sourced from rc files.
+
+# Optional safety net for unattended boxes where shell hooks never run:
+# export OPENCLAW_AUTOINSTALL_DAEMON=1 before starting a long-lived process (hourly re-check).
+if [ "${OPENCLAW_AUTOINSTALL_DAEMON:-0}" = "1" ]; then
+  while sleep 3600; do
+    GV="$(npm root -g 2>/dev/null)" || continue   # refresh each hour (Node may have changed mid-session).
+    if command -v npm >/dev/null && ! [ -d "${GV}/${PKG}" ]; then
+      log "(daemon) missing again for $(node --version); reinstalling..."
+      npm install -g "openclaw@latest" || true   # keep retrying hourly until success.
+      hash -r 2>/dev/null || true
+    fi
+  done &                                       # backgrounded so rc sourcing stays non-blocking.
+fi
