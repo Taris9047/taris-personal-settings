@@ -68,6 +68,7 @@ My main shell is of course Bash but I'm trying to expand out into other shells s
   - [[#rust-cargo-actually][Rust (Cargo, actually.)]]
   - [[#homebrewed-gcc][Homebrewed GCC]]
   - [[#golang][Golang]]
+  - [[#duf][Duf]]
   - [[#julia][Julia]]
   - [[#vnc-setup][VNC setup]]
   - [[#root][ROOT]]
@@ -920,7 +921,7 @@ alias cp='cp -i'
 alias grep='grep --color=auto'
 alias egrep='egrep --color=auto'
 alias fgrep='fgrep --color=auto'
-alias df='df -h'
+alias df='df -hl'
 alias rsync='rsync -azvh --info=progress2'
 alias sudo='sudo -H'
 alias free='free -m'
@@ -2139,6 +2140,34 @@ set GOPATH "$HBREW_PATH/.opt/go/bin"
 if test -d "$GOROOT"
     printf "$check_symbol Golang has been found at $GOROOT\n"
     addpath "$GOPATH"
+end
+#+end_src
+
+** Duf
+Duf is a remarkable disk space usage monitoring tool. But usually tries to show online mounted disks. We just need local disks to show up. Unless needed...
+*** Bash
+#+NAME: util_duf
+#+begin_src shell :tangle my_settings_bash
+if [ -x "$(command -v duf)" ]; then
+  alias duf='duf -only local'
+  alias dufall='duf -all'
+fi
+#+end_src
+
+*** Zsh
+#+begin_src shell :tangle my_settings_zsh
+<<util_duf>>
+#+end_src
+
+*** Fish
+#+begin_src fish :tangel my_settings_fish
+if command -v duf >/dev/null 2>&1; and test $status -eq 0
+    function dufl --description 'disk usage -local filesystems only'
+        command duf -local only; end
+    function dufa --description 'disk usage -all mounts includes network, virtual'
+        command duf -all; end
+    # Keep explicit commands accessible
+    alias dufo='command duf';
 end
 #+end_src
 

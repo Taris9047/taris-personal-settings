@@ -270,7 +270,7 @@ alias cp='cp -i'
 alias grep='grep --color=auto'
 alias egrep='egrep --color=auto'
 alias fgrep='fgrep --color=auto'
-alias df='df -h'
+alias df='df -hl'
 alias rsync='rsync -azvh --info=progress2'
 alias sudo='sudo -H'
 alias free='free -m'
@@ -782,6 +782,11 @@ fi
 if [ -x "$(command -v $GOROOT/bin/go)" ]; then
     printf '%b Golang has been found at %s\n' "${check_symbol}" "${GROOT}"
     addpath "${GOROOT}/bin"
+fi
+
+if [ -x "$(command -v duf)" ]; then
+  alias duf='duf -only local'
+  alias dufall='duf -all'
 fi
 
 JULIA_ROOT="${HBREW_PATH}/.opt/julia"

@@ -231,7 +231,7 @@ alias cp='cp -i'
 alias grep='grep --color=auto'
 alias egrep='egrep --color=auto'
 alias fgrep='fgrep --color=auto'
-alias df='df -h'
+alias df='df -hl'
 alias rsync='rsync -azvh --info=progress2'
 alias sudo='sudo -H'
 alias free='free -m'
@@ -752,11 +752,3 @@ set VPN_PATH "/opt/cisco/secureclient/bin/vpn"
 if type -q "$VPN_PATH"
     alias ucsc_vpn="$HOME/.settings/bin/vpn_connect_ucsc.sh"
 end
-
-# Added by LM Studio CLI (lms)
-set -gx PATH $PATH /home/taris/.lmstudio/apps/bionic/bin
-# End of LM Studio CLI section
-
-
-# Added by LM Studio CLI tool (lms)
-set -gx PATH $PATH /home/taris/.lmstudio/bin
