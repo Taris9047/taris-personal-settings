@@ -524,6 +524,15 @@ if test -d "$GOROOT"
     addpath "$GOPATH"
 end
 
+if command -v duf >/dev/null 2>&1; and test $status -eq 0
+    function dufl --description 'disk usage -local filesystems only'
+        command duf --only local; end
+    function dufa --description 'disk usage -all mounts includes network, virtual'
+        command duf --all; end
+    # Keep explicit commands accessible
+    alias dufo='command duf';
+end
+
 set JULIA_ROOT "$HBREW_PATH/.opt/julia"
 set JULIA_BIN "$JULIA_ROOT/bin"
 if test -d "$JULIA_ROOT"

@@ -785,8 +785,10 @@ if [ -x "$(command -v $GOROOT/bin/go)" ]; then
 fi
 
 if [ -x "$(command -v duf)" ]; then
-  alias duf='duf -only local'
-  alias dufall='duf -all'
+  unalias duf
+  unalias dufall
+  alias duf='duf --only local'
+  alias dufall='duf --all'
 fi
 
 JULIA_ROOT="${HBREW_PATH}/.opt/julia"

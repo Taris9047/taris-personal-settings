@@ -2149,8 +2149,10 @@ Duf is a remarkable disk space usage monitoring tool. But usually tries to show 
 #+NAME: util_duf
 #+begin_src shell :tangle my_settings_bash
 if [ -x "$(command -v duf)" ]; then
-  alias duf='duf -only local'
-  alias dufall='duf -all'
+  unalias duf
+  unalias dufall
+  alias duf='duf --only local'
+  alias dufall='duf --all'
 fi
 #+end_src
 
@@ -2160,12 +2162,12 @@ fi
 #+end_src
 
 *** Fish
-#+begin_src fish :tangel my_settings_fish
+#+begin_src fish :tangle my_settings_fish
 if command -v duf >/dev/null 2>&1; and test $status -eq 0
     function dufl --description 'disk usage -local filesystems only'
-        command duf -local only; end
+        command duf --only local; end
     function dufa --description 'disk usage -all mounts includes network, virtual'
-        command duf -all; end
+        command duf --all; end
     # Keep explicit commands accessible
     alias dufo='command duf';
 end
