@@ -1196,8 +1196,8 @@ if build "x265" "${X265_VER}"; then
   echo "Building x265 with system compiler: CC=${X265_CC}, CXX=${X265_CXX}"
 
   # Defining CXX flags for x265
-  CFLAGS_X265="${CFLAGS_COMPAT11} -Wno-error=invalid-constexpr"
-  CXXFLAGS_X265="${CXXFLAGS_COMPAT11} -Wno-error=invalid-constexpr -Wno-register"
+  CFLAGS_X265="${CFLAGS_COMPAT11}"
+  CXXFLAGS_X265="${CXXFLAGS_COMPAT11}"
 
   if [[ "$OSTYPE" == "darwin"* ]]; then
     # Apple Clang supports these flags
