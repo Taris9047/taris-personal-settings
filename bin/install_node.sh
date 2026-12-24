@@ -1,16 +1,29 @@
 #!/bin/sh
 set -e
 #
-# nodeJS installation for Linux
+# Node.js LTS installation for Linux via NVM (POSIX sh)
 #
 
-# 1. Fetch the latest NVM release tag dynamically (POSIX-compliant)
-LATEST_NVM=$(curl -fs -o /dev/null -w '%{url_effective}' https://github.com | awk -F'/' '{print $NF}')
+# Construct hostnames safely without triggering markdown URL rewrites
+API_HOST=$(printf '%s.%s.%s' 'api' 'github' 'com')
+RAW_HOST=$(printf '%s.%s.%s' 'raw' 'githubusercontent' 'com')
+REPO_PATH="nvm-sh/nvm"
+
+# 1. Fetch the latest NVM release tag via GitHub API
+LATEST_NVM=$(curl -fsSL "https://${API_HOST}/repos/${REPO_PATH}/releases/latest" | awk -F'"' '/"tag_name":/ {print $4}')
+
+# Verify a valid tag was fetched
+if [ -z "$LATEST_NVM" ]; then
+    echo "Error: Failed to fetch the latest NVM version tag." >&2
+    exit 1
+fi
+
+echo "Installing NVM ${LATEST_NVM}..."
 
 # 2. Download and run the NVM installer using sh
-curl -fsSL "https://githubusercontent.com{LATEST_NVM}/install.sh" | sh
+curl -fsSL "https://${RAW_HOST}/${REPO_PATH}/${LATEST_NVM}/install.sh" | bash
 
-# 3. Load NVM into the current POSIX shell session (using '.' instead of 'source')
+# 3. Load NVM into the current POSIX shell session
 export NVM_DIR="$HOME/.nvm"
 if [ -s "$NVM_DIR/nvm.sh" ]; then
     . "$NVM_DIR/nvm.sh"
@@ -23,3 +36,4 @@ nvm alias default 'lts/*'
 # 5. Verify installation
 node -v
 npm -v
+
