@@ -1309,7 +1309,8 @@ EOF
   fi
  
   build_done "x265" "${CURRENT_PACKAGE_VERSION}"
-fiCONFIGURE_OPTIONS+=("--enable-libx265")
+fi
+CONFIGURE_OPTIONS+=("--enable-libx265")
 
 
 # Vid stab
