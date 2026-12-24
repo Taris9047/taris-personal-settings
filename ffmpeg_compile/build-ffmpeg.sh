@@ -1198,11 +1198,25 @@ if build "x265" "${X265_VER}"; then
   # Defining CXX flags for x265
   CFLAGS_X265="${CFLAGS_COMPAT11} -Wno-error=invalid-constexpr"
   CXXFLAGS_X265="${CXXFLAGS_COMPAT11} -Wno-error=invalid-constexpr -Wno-register"
+
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+    # Apple Clang supports these flags
+    CFLAGS_X265+=" -Wno-error=invalid-constexpr"
+    CXXFLAGS_X265+=" -Wno-error=invalid-constexpr -Wno-register"
+  else
+    # GNU GCC does not have -Winvalid-constexpr; -Wno-register is C++ only
+    CXXFLAGS_X265+=" -Wno-register"
+  fi
   
   if [ "${HOST_NEEDS_MODERN_STD}" = true ]; then
     # 1. Force CMakeLists to use modern C++17 definitions instead of hardcoded C++11/C++98
-    sed_inplace 's/add_definitions(-std=gnu++11)/add_definitions(-std=gnu++17 -Wno-invalid-constexpr)/g' source/CMakeLists.txt
-    sed_inplace 's/add_definitions(-std=gnu++98)/add_definitions(-std=gnu++17 -Wno-invalid-constexpr)/g' source/CMakeLists.txt
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+      sed_inplace 's/add_definitions(-std=gnu++11)/add_definitions(-std=gnu++17 -Wno-invalid-constexpr)/g' source/CMakeLists.txt
+      sed_inplace 's/add_definitions(-std=gnu++98)/add_definitions(-std=gnu++17 -Wno-invalid-constexpr)/g' source/CMakeLists.txt
+    else
+      sed_inplace 's/add_definitions(-std=gnu++11)/add_definitions(-std=gnu++17)/g' source/CMakeLists.txt
+      sed_inplace 's/add_definitions(-std=gnu++98)/add_definitions(-std=gnu++17)/g' source/CMakeLists.txt
+    fi
 
     # 2. Force the matching C standard definition up from C11 to C17
     sed_inplace 's/-std=gnu++11/-std=gnu++17/g' source/CMakeLists.txt
