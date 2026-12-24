@@ -1349,17 +1349,35 @@ fi
 CONFIGURE_OPTIONS+=("--enable-libvidstab")
 
 if build "av1" "${AV1_VER}"; then
-    #download "https://aomedia.googlesource.com/aom/+archive/0f5cd05bb3d6209e2583ce682d1acd8e21ae24b8.tar.gz" "av1.tar.gz" "av1"
-    rm -rf "${PACKAGES}/av1"
+    rm -rf "${PACKAGES}/av1" "${PACKAGES}/aom_build"
     git clone --depth 1 "${AV1_URL}" "${PACKAGES}"/av1
-    cd "${PACKAGES}"/av1 || exit
     mkdir -p "${PACKAGES}"/aom_build
     cd "${PACKAGES}"/aom_build || exit
-    execute env "${COMPILER_SET}" cmake -DENABLE_TESTS=0 -DCMAKE_INSTALL_PREFIX:PATH="${WORKSPACE}" -DCMAKE_INSTALL_LIBDIR=lib "${PACKAGES}"/av1
-    execute make -j $MJOBS
+
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        AV1_CC="/usr/bin/clang"
+        AV1_CXX="/usr/bin/clang++"
+    else
+        AV1_CC="${SYSTEM_GCC}"
+        AV1_CXX="${SYSTEM_CXX}"
+    fi
+
+    execute cmake "${PACKAGES}"/av1 \
+        -DCMAKE_C_COMPILER=\""${AV1_CC}"\" \
+        -DCMAKE_CXX_COMPILER=\""${AV1_CXX}"\" \
+        -DCMAKE_C_FLAGS=\""${CFLAGS}"\" \
+        -DCMAKE_CXX_FLAGS=\""${CXXFLAGS}"\" \
+        -DCMAKE_INSTALL_PREFIX:PATH="${WORKSPACE}" \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DENABLE_TESTS=0 \
+        -DENABLE_EXAMPLES=0 \
+        -DENABLE_TOOLS=0 \
+        -DENABLE_DOCS=0 \
+        -DCONFIG_WEBM_IO=0
+    execute make -j "$MJOBS"
     execute make install
 
-    build_done "av1" "GIT"
+    build_done "av1" "${CURRENT_PACKAGE_VERSION}"
 fi
 CONFIGURE_OPTIONS+=("--enable-libaom")
 
