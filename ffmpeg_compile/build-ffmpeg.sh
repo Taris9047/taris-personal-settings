@@ -1349,7 +1349,7 @@ fi
 CONFIGURE_OPTIONS+=("--enable-libvidstab")
 
 if build "av1" "${AV1_VER}"; then
-    rm -rf "${PACKAGES}/av1" "${PACKAGES}/aom_build"
+    rm -rf "${PACKAGES}/av1" "${PACKAGES}/aom_build" "${PACKAGES}/av1.done"
     git clone --depth 1 "${AV1_URL}" "${PACKAGES}"/av1
     mkdir -p "${PACKAGES}"/aom_build
     cd "${PACKAGES}"/aom_build || exit
@@ -1361,7 +1361,8 @@ if build "av1" "${AV1_VER}"; then
         AV1_CC="${SYSTEM_GCC}"
         AV1_CXX="${SYSTEM_CXX}"
     fi
-
+    echo "Building av1 with CC=${AV1_CC}, CXX=${AV1_CXX}"
+    
     execute cmake "${PACKAGES}"/av1 \
         -DCMAKE_C_COMPILER=\""${AV1_CC}"\" \
         -DCMAKE_CXX_COMPILER=\""${AV1_CXX}"\" \
