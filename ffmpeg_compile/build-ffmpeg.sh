@@ -1182,9 +1182,19 @@ CONFIGURE_OPTIONS+=("--enable-libx264")
 # X265
 if build "x265" "${X265_VER}"; then
   download "${X265_URL}" "x265-${X265_VER}.tar.gz"
-  # download "http://ftp.videolan.org/pub/videolan/x265/x265_${CURRENT_PACKAGE_VERSION}.tar.gz" "x265-${CURRENT_PACKAGE_VERSION}.tar.gz"
   cd "${PACKAGES}/x265-${CURRENT_PACKAGE_VERSION}" || exit
-  
+
+  # Avoid Homebrew/Linuxbrew Clang for x265 (use system /usr/bin/gcc & g++ on Linux,
+  # or /usr/bin/clang & clang++ on macOS)
+  if [[ "$OSTYPE" == "darwin"* ]]; then
+    X265_CC="/usr/bin/clang"
+    X265_CXX="/usr/bin/clang++"
+  else
+    X265_CC="${SYSTEM_GCC}"
+    X265_CXX="${SYSTEM_CXX}"
+  fi
+  echo "Building x265 with system compiler: CC=${X265_CC}, CXX=${X265_CXX}"
+
   # Defining CXX flags for x265
   CFLAGS_X265="${CFLAGS_COMPAT11} -Wno-error=invalid-constexpr"
   CXXFLAGS_X265="${CXXFLAGS_COMPAT11} -Wno-error=invalid-constexpr -Wno-register"
@@ -1215,8 +1225,8 @@ if build "x265" "${X265_VER}"; then
   if [[ "$OSTYPE" == "darwin"* ]]; then
       # Standard single-pass 8-bit build for macOS to avoid libtool symbol-stripping bugs
       execute "${WORKSPACE}"/bin/cmake "${X265_SRC_DIR}" \
-        -DCMAKE_C_COMPILER=\""${CC}"\" \
-        -DCMAKE_CXX_COMPILER=\""${CXX}"\" \
+        -DCMAKE_C_COMPILER=\""${X265_CC}"\" \
+        -DCMAKE_CXX_COMPILER=\""${X265_CXX}"\" \
         -DCMAKE_C_FLAGS=\""${CFLAGS_X265}"\" \
         -DCMAKE_CXX_FLAGS=\""${CXXFLAGS_X265}"\" \
         -DCMAKE_INSTALL_PREFIX="${WORKSPACE}" \
@@ -1234,8 +1244,8 @@ if build "x265" "${X265_VER}"; then
     echo "Building 12 bit"
     cd 12bit || exit
     execute "${WORKSPACE}"/bin/cmake "${X265_SRC_DIR}" \
-      -DCMAKE_C_COMPILER=\""${CC}"\" \
-      -DCMAKE_CXX_COMPILER=\""${CXX}"\" \
+      -DCMAKE_C_COMPILER=\""${X265_CC}"\" \
+      -DCMAKE_CXX_COMPILER=\""${X265_CXX}"\" \
       -DCMAKE_C_FLAGS=\""${CFLAGS_X265}"\" \
       -DCMAKE_CXX_FLAGS=\""${CXXFLAGS_X265}"\" \
       -DCMAKE_INSTALL_PREFIX="${WORKSPACE}" \
@@ -1252,8 +1262,8 @@ if build "x265" "${X265_VER}"; then
     echo "Building 10 bit"
     cd ../10bit || exit
     execute "${WORKSPACE}"/bin/cmake "${X265_SRC_DIR}" \
-      -DCMAKE_C_COMPILER=\""${CC}"\" \
-      -DCMAKE_CXX_COMPILER=\""${CXX}"\" \
+      -DCMAKE_C_COMPILER=\""${X265_CC}"\" \
+      -DCMAKE_CXX_COMPILER=\""${X265_CXX}"\" \
       -DCMAKE_C_FLAGS=\""${CFLAGS_X265}"\" \
       -DCMAKE_CXX_FLAGS=\""${CXXFLAGS_X265}"\" \
       -DCMAKE_INSTALL_PREFIX="${WORKSPACE}" \
@@ -1263,7 +1273,7 @@ if build "x265" "${X265_VER}"; then
       -DENABLE_HDR10_PLUS=ON \
       -DEXPORT_C_API=OFF \
       -DENABLE_CLI=OFF
-    execute  make -j $MJOBS
+    execute make -j $MJOBS
 
     # Lastly 8 bit
     echo "Building main: 8 bit"
@@ -1271,8 +1281,8 @@ if build "x265" "${X265_VER}"; then
     ln -sf ../10bit/libx265.a libx265_main10.a
     ln -sf ../12bit/libx265.a libx265_main12.a
     execute "${WORKSPACE}"/bin/cmake "${X265_SRC_DIR}" \
-      -DCMAKE_C_COMPILER=\""${CC}"\" \
-      -DCMAKE_CXX_COMPILER=\""${CXX}"\" \
+      -DCMAKE_C_COMPILER=\""${X265_CC}"\" \
+      -DCMAKE_CXX_COMPILER=\""${X265_CXX}"\" \
       -DCMAKE_C_FLAGS=\""${CFLAGS_X265}"\" \
       -DCMAKE_CXX_FLAGS=\""${CXXFLAGS_X265}"\" \
       -DCMAKE_INSTALL_PREFIX="${WORKSPACE}" \
@@ -1299,8 +1309,7 @@ EOF
   fi
  
   build_done "x265" "${CURRENT_PACKAGE_VERSION}"
-fi
-CONFIGURE_OPTIONS+=("--enable-libx265")
+fiCONFIGURE_OPTIONS+=("--enable-libx265")
 
 
 # Vid stab
