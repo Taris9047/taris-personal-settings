@@ -1452,12 +1452,27 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
                 build_done "nv-codec" "${CURRENT_PACKAGE_VERSION}"
             fi
 
-            # Select portable gencode based on CUDA major version (CUDA 12+ drops sm_52 in newer toolchains, sm_61/75+ is safer; fallback to sm_52 on older CUDA)
-            NVCC_MAJOR="$(get_nvcc_ver | cut -d. -f1)"
-            if [[ -n "$NVCC_MAJOR" && "$NVCC_MAJOR" -ge 12 ]]; then
-                CUDA_GENCODE="-gencode arch=compute_61,code=sm_61 -gencode arch=compute_75,code=sm_75 -gencode arch=compute_86,code=sm_86"
+            # Detect local GPU compute capability via nvidia-smi (e.g., "8.6" -> "86")
+            DETECTED_SM=""
+            if command_exists "nvidia-smi"; then
+                # Use head -n1 in case of multi-GPU systems so nvcc only gets one -gencode for -ptx
+                RAW_CAP="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -n1 | tr -d '[:space:].')"
+                if [[ "$RAW_CAP" =~ ^[0-9]+$ ]]; then
+                    DETECTED_SM="$RAW_CAP"
+                fi
+            fi
+
+            if [[ -n "$DETECTED_SM" ]]; then
+                echo "Detected NVIDIA GPU compute capability: sm_${DETECTED_SM}"
+                CUDA_GENCODE="-gencode arch=compute_${DETECTED_SM},code=compute_${DETECTED_SM}"
             else
-                CUDA_GENCODE="-gencode arch=compute_52,code=sm_52"
+                # Fallback for headless build machines/containers without an active GPU
+                NVCC_MAJOR="$(get_nvcc_ver | cut -d. -f1)"
+                if [[ -n "$NVCC_MAJOR" && "$NVCC_MAJOR" -ge 12 ]]; then
+                    CUDA_GENCODE="-gencode arch=compute_61,code=compute_61"
+                else
+                    CUDA_GENCODE="-gencode arch=compute_52,code=compute_52"
+                fi
             fi
 
             CONFIGURE_OPTIONS+=(
