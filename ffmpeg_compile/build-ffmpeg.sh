@@ -1433,7 +1433,6 @@ if build "libsdl" "${LIBSDL_VER}"; then
   build_done "libsdl" "${CURRENT_PACKAGE_VERSION}"
 fi
 
-
 if [ ! -n "$nosrt" ]; then
     if build "srt" "${SRT_VER}"; then
         download "${SRT_URL}" "srt-${CURRENT_PACKAGE_VERSION}.tar.gz"
@@ -1441,15 +1440,25 @@ if [ ! -n "$nosrt" ]; then
         export OPENSSL_ROOT_DIR="${WORKSPACE}"
         export OPENSSL_LIB_DIR="${WORKSPACE}"/lib
         export OPENSSL_INCLUDE_DIR="${WORKSPACE}"/include/
+
+        if [[ "$OSTYPE" == "darwin"* ]]; then
+          SRT_CC="/usr/bin/clang"
+          SRT_CXX="/usr/bin/clang++"
+        else
+          SRT_CC="${SYSTEM_GCC}"
+          SRT_CXX="${SYSTEM_CXX}"
+        fi
+        echo "Building srt with CC=${SRT_CC}, CXX=${SRT_CXX}"
         
         STATIC_CPP_LINK="ON"
         if [ "${HOST_NEEDS_MODERN_STD}" = true ]; then
           STATIC_CPP_LINK="OFF"
         fi
         
-        execute cmake . \
-          -DCMAKE_C_COMPILER=\""${CC}"\" \
-          -DCMAKE_CXX_COMPILER=\""${CXX}"\" \
+        execute env CC="${SRT_CC}" CXX="${SRT_CXX}" \
+          cmake . \
+          -DCMAKE_C_COMPILER=\""${SRT_CC}"\" \
+          -DCMAKE_CXX_COMPILER=\""${SRT_CXX}"\" \
           -DCMAKE_C_FLAGS=\""${CFLAGS}"\" \
           -DCMAKE_CXX_FLAGS=\""${CXXFLAGS}"\" \
           -DCMAKE_INSTALL_PREFIX="${WORKSPACE}" \
