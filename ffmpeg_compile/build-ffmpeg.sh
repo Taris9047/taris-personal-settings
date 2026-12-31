@@ -1575,27 +1575,30 @@ if [[ "$OSTYPE" != "darwin"* ]]; then
         CONFIGURE_OPTIONS+=("--enable-vaapi")
     fi
 
-    # 3. AMD AMF (only on x86_64 Linux when an AMD GPU is present and AMF_URL is defined)
-    if [[ "$MACHINE_ARCH" == "x86_64" && -n "$AMF_URL" && -n "$AMF_VER" ]]; then
-        if has_amd_gpu; then
-            echo "Detected AMD GPU: enabling AMF."
-            if build "amf" "${AMF_VER}"; then
-                download "${AMF_URL}" "AMF-${CURRENT_PACKAGE_VERSION}.tar.gz"
-                cd "$PACKAGES/AMF-${CURRENT_PACKAGE_VERSION}" || exit
-                execute rm -rf "${WORKSPACE}/include/AMF"
-                execute mkdir -p "${WORKSPACE}/include/AMF"
-                if [[ -d "amf/public/include" ]]; then
-                    execute cp -r amf/public/include/* "${WORKSPACE}/include/AMF/"
-                elif [[ -d "AMF" ]]; then
-                    execute cp -r AMF/* "${WORKSPACE}/include/AMF/"
-                fi
-                build_done "amf" "${CURRENT_PACKAGE_VERSION}"
-            fi
-            CONFIGURE_OPTIONS+=("--enable-amf")
-        else
-            echo "No AMD GPU detected: skipping AMF."
-        fi
-    fi
+    # 3. AMD AMF (only on x86_64 Linux when an AMD GPU + AMF runtime/ROCm are present)
+    # --> Deprecated now... Linux has full open source support on AMD
+    #if [[ "$MACHINE_ARCH" == "x86_64" && -n "$AMF_URL" && -n "$AMF_VER" ]]; then
+    #    if has_amd_gpu && { [[ -d /opt/rocm ]] || ldconfig -p 2>/dev/null | grep -q "libamfrt64.so"; }; then
+    #        echo "Detected AMD GPU with AMF/ROCm runtime: enabling AMF."
+    #        if build "amf" "${AMF_VER}"; then
+    #            download "${AMF_URL}" "AMF-${CURRENT_PACKAGE_VERSION}.tar.gz"
+    #            cd "$PACKAGES/AMF-${CURRENT_PACKAGE_VERSION}" || exit
+    #            execute rm -rf "${WORKSPACE}/include/AMF"
+    #            execute mkdir -p "${WORKSPACE}/include/AMF"
+    #            if [[ -d "amf/public/include" ]]; then
+    #                execute cp -r amf/public/include/* "${WORKSPACE}/include/AMF/"
+    #            elif [[ -d "AMF" ]]; then
+    #                execute cp -r AMF/* "${WORKSPACE}/include/AMF/"
+    #            fi
+    #            build_done "amf" "${CURRENT_PACKAGE_VERSION}"
+    #        fi
+    #        if [[ -d "${WORKSPACE}/include/AMF" ]]; then
+    #            CONFIGURE_OPTIONS+=("--enable-amf")
+    #        fi
+    #    else
+    #        echo "No AMF/ROCm runtime detected: skipping AMF (VAAPI will be used instead if libva is installed)."
+    #    fi
+    #fi
 
     # 4. V4L2 M2M / DRM (Raspberry Pi & ARM SBCs)
     if [[ "$MACHINE_ARCH" == "aarch64" || "$MACHINE_ARCH" == "armv"* ]]; then
