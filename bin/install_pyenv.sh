@@ -13,19 +13,43 @@ die() {
 	exit 1
 }
 
+install_build_deps() {
+	printf 'Detecting package manager and installing Python + Tk(Xft) build dependencies...\n'
+
+	if command -v apt-get >/dev/null 2>&1; then
+		printf 'Detected Debian/Ubuntu/Mint family (apt-get)\n'
+		sudo apt-get update
+		sudo apt-get install -y \
+			make build-essential libssl-dev zlib1g-dev libbz2-dev \
+			libreadline-dev libsqlite3-dev wget curl llvm \
+			libncursesw5-dev xz-utils libxml2-dev libxmlsec1-dev \
+			libffi-dev liblzma-dev \
+			tk-dev libxft-dev libfontconfig1-dev libx11-dev libxext-dev libxrender-dev
+	elif command -v dnf >/dev/null 2>&1; then
+		printf 'Detected Fedora family (dnf)\n'
+		sudo dnf -y install \
+			make gcc gcc-c++ zlib-devel bzip2 bzip2-devel \
+			readline-devel sqlite sqlite-devel openssl-devel \
+			libffi-devel xz xz-devel \
+			tk-devel libXft-devel fontconfig-devel libX11-devel libXext-devel libXrender-devel
+	else
+		printf 'Warning: Unsupported package manager. Skipping automatic dependency installation.\n'
+	fi
+}
+
 PYTHON_PKGS=(
 	"pip"
 	"autopep8" "xlrd" "xlsxwriter" "sphinx"
 	"pylint" "pyparsing" "pyopengl"
 	"numpy" "scipy" "matplotlib" "pandas" "nose"
-	"sympy" "pyinstaller" "jupyter" "nose" "virtualenv"
+	"sympy" "pyinstaller" "jupyter" "virtualenv"
 	"pyexcel" "pyexcel_ods" "readline"
 )
 
 COMPILE_OPTS=(
 	"--enable-shared"
 	"--enable-ipv6"
-	"--enable-unicode=ucs4"
+	# "--enable-unicode=ucs4"  # Note: Python 3.3+에서는 불필요하며 최신 버전에서 오류 발생 가능
 	"--with-threads"
 	"--with-valgrind"
 	"--with-ensurepip=yes"
@@ -50,15 +74,14 @@ PYENV_DIR="$HOME/.pyenv"
 [ ! -x "$(command -v git)" ] && die 'git not found!! Exiting!!'
 [ ! -x "$(command -v curl)" ] && die 'curl not found!! Exiting!!'
 
+# Grabbing Python build prereqs (Ubuntu/Mint & Fedora, including Tk Xft headers).
+install_build_deps
+
 # Finally installing it!
 if [ ! -d "$PYENV_DIR" ]; then
 	printf 'Cloning pyenv into %s ...\n' "$PYENV_DIR"
 	git clone 'https://github.com/pyenv/pyenv.git' "$PYENV_DIR" || die "Failed to clone pyenv!! Exiting!!"
 fi
-
-# Grabbing Python build prereqs.
-# TODO Implement yet another distro detection stuff here...
-# Or.. should we at least make a program?
 
 # Let's install some default python installations!!
 export PYENV_ROOT="$PYENV_DIR"
@@ -94,9 +117,9 @@ if [ "$INSTALL_SUCCESS" = 'false' ]; then
 	printf 'Install build requirements then try again yourself later!\n'
 	printf '\nHere are some build dependency information!!\n\n'
 	printf '\nMac OS X\nbrew install openssl readline sqlite3 xz zlib\n\n'
-	printf '\nUbuntu Family\nsudo apt update && sudo apt install -y make build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev\n\n'
-	printf '\nFedora Family (before 21)\nsudo yum install gcc zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel openssl-devel tk-devel libffi-devel\n\n'
-	printf '\nFedora Family (Modern)\nsudo dnf -y install make gcc zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel openssl-devel tk-devel libffi-devel\n\n'
+	printf '\nUbuntu Family\nsudo apt update && sudo apt install -y make build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm libncursesw5-dev xz-utils tk-dev libxft-dev libfontconfig1-dev libx11-dev libxext-dev libxrender-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev\n\n'
+	printf '\nFedora Family (before 21)\nsudo yum install gcc zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel openssl-devel tk-devel libXft-devel fontconfig-devel libffi-devel\n\n'
+	printf '\nFedora Family (Modern)\nsudo dnf -y install make gcc gcc-c++ zlib-devel bzip2 bzip2-devel readline-devel sqlite sqlite-devel openssl-devel tk-devel libXft-devel fontconfig-devel libX11-devel libXext-devel libXrender-devel libffi-devel xz xz-devel\n\n'
 	printf '\nopenSUSE\nsudo zypper install gcc automake bzip2 libbz2-devel xz xz-devel openssl-devel ncurses-devel readline-devel zlib-devel tk-devel libffi-devel sqlite3-devel xz\n\n'
 	printf '\nArch Linux\nsudo pacman -Syyu base-devel openssl zlib\n\n'
 	printf '\nSolus\nsudo eopkg it -c system.devel && sudo eopkg install git gcc make zlib-devel bzip2-devel readline-devel sqlite3-devel openssl-devel tk-devel\n\n'
